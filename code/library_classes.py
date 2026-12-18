@@ -24,6 +24,11 @@ from joblib import Parallel, delayed
 
 MAX_START_SITE_ATTEMPTS = 10000
 MAX_CANDIDATE_SELECTION_ATTEMPTS = 500
+# Seeds the starting junction assignment in Pool/SAPool.__assign_start_sites, so a pool's
+# starting state is reproducible run to run. Any value works; changing it re-rolls the
+# starting state of every pool, so a pool that could not reach an orthogonal start may now
+# reach one -- and every other pool's design changes with it.
+START_SITE_SEED = 1601104904
 
 
 def _find_overlapping_matches(sequence: str, motif: str) -> list[int]:
@@ -460,7 +465,7 @@ class Pool:
     def __assign_start_sites(self) -> None:
         """Randomize starting GG sites for genes in subassembly pool."""
         #pylint:disable=line-too-long
-        random.seed(42)
+        random.seed(START_SITE_SEED)
 
         candidates = list(chain(*[g.get_start_sites_range(self.nfrags) for g in self.genes]))
         selected_sites = np.array(
@@ -711,7 +716,7 @@ class SAPool:
     def __assign_start_sites(self) -> None:
         """Randomize starting GG sites for genes in subassembly pool."""
         #pylint:disable=line-too-long
-        random.seed(42)
+        random.seed(START_SITE_SEED)
 
         candidates = list(chain(*[g.get_start_sites_range(self.nfrags) for g in self.genes]))
         selected_sites = np.array(
